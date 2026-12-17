@@ -31,8 +31,8 @@ body {
   color: var(--ink);
   font-family: var(--font);
   font-size: 18px;
-  line-height: 1.4;
-  letter-spacing: -0.04em;
+  line-height: 1.6;
+  letter-spacing: -0.005em;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
@@ -223,10 +223,10 @@ button, input, textarea { font: inherit; letter-spacing: inherit; color: inherit
   gap: 48px;
   align-items: center;
 }
-.about-left { align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; }
-.about-lead { font-size: 22px; font-weight: 600; line-height: 1.4; letter-spacing: -0.04em; }
+.about-left { align-self: center; display: flex; flex-direction: column; gap: 28px; }
+.about-lead { font-size: 22px; font-weight: 600; line-height: 1.5; letter-spacing: -0.015em; }
 .about-slot { width: 400px; height: 456px; }
-.about-right { display: flex; flex-direction: column; gap: 24px; align-self: end; }
+.about-right { display: flex; flex-direction: column; gap: 22px; align-self: center; font-size: 17px; line-height: 1.7; }
 
 /* ==========================================================
    STATEMENT (scroll-lit words)
