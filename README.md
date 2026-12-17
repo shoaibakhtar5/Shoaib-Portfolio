@@ -19,9 +19,11 @@ All images are in `assets/img/`, copied from the original Framer site. The `down
 ## Structure
 
 ```
-index.html                     Home (hero, flip card, about, services, projects, contact)
+index.html                     Home (hero, flip card, about, services, projects, marketing, contact)
 work/index.html                All projects
 work/<project>/index.html      Project pages (4)
+marketing/index.html           All digital marketing campaigns
+marketing/<campaign>/index.html  Campaign pages with results + Ads Manager proof
 assets/css/style.css           All styles; colours and fonts are at the top in :root
 assets/js/main.js              Animations, menu, contact form
 assets/img/                    Images (filled by the download script)

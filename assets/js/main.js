@@ -162,6 +162,23 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(onResize);
   onResize();
 
+  /* ---------- Screenshot lightbox ---------- */
+  var lb = document.querySelector(".lightbox");
+  if (lb) {
+    var lbImg = lb.querySelector("img");
+    var closeLb = function () { lb.hidden = true; lbImg.src = ""; document.body.style.overflow = ""; };
+    document.querySelectorAll("[data-zoom]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        lbImg.src = b.getAttribute("data-zoom");
+        lbImg.alt = b.querySelector("img").alt;
+        lb.hidden = false;
+        document.body.style.overflow = "hidden";
+      });
+    });
+    lb.addEventListener("click", closeLb);
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !lb.hidden) closeLb(); });
+  }
+
   /* ---------- Contact form ---------- */
   var form = document.querySelector("#contact-form");
   if (form) {
