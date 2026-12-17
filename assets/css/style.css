@@ -28,9 +28,6 @@ html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
   background-color: var(--bg);
-  /* Paper texture from the original site (falls back to plain colour) */
-  background-image: url("../img/texture.png");
-  background-size: 400px auto;
   color: var(--ink);
   font-family: var(--font);
   font-size: 18px;
@@ -38,6 +35,17 @@ body {
   letter-spacing: -0.04em;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+}
+
+/* Subtle film-grain overlay, like the original */
+body::before {
+  content: "";
+  position: fixed; inset: 0;
+  z-index: 1000;
+  pointer-events: none;
+  background-image: url("../img/texture.png");
+  background-size: 256px;
+  opacity: 0.045;
 }
 
 img { display: block; max-width: 100%; }

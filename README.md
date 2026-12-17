@@ -2,22 +2,19 @@
 
 A plain HTML, CSS and JavaScript rebuild of the Framer site. It uses no frameworks and needs no build step, so any static host can serve it.
 
-## 1. Get the images (one time)
+## Live site
 
-Your photos and project screenshots are still stored on Framer's servers. To copy them into `assets/img/`:
+The site deploys automatically to **GitHub Pages** on every push to `main`. The workflow is `.github/workflows/deploy.yml`.
 
-- **Windows:** right-click `download-images.ps1` and choose **Run with PowerShell**.
-- **Mac/Linux:** run `sh download-images.sh`.
+URL: https://shoaibakhtar5.github.io/Shoaib-Portfolio/
 
-Do this before you delete the Framer project. Once the images are copied, the site no longer depends on Framer.
-
-## 2. Preview locally
+## Preview locally
 
 Open `index.html` directly in your browser, or run `npx serve .` in this folder.
 
-## 3. Deploy
+## Images
 
-Drag this folder onto **Netlify Drop** (app.netlify.com/drop), or push it to GitHub and import the repo into **Vercel** or **GitHub Pages**. Then point your own domain at it.
+All images are in `assets/img/`, copied from the original Framer site. The `download-images` scripts are only needed if you ever have to fetch them again.
 
 ## Structure
 
