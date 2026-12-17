@@ -10,7 +10,7 @@ URL: https://shoaibakhtar5.github.io/Shoaib-Portfolio/
 
 ## Preview locally
 
-Open `index.html` directly in your browser, or run `npx serve .` in this folder.
+Run `npx serve .` in this folder and open the address it prints. Links use clean URLs (`/work/cvhub-ai/`), so opening the HTML files directly from disk won't navigate between pages.
 
 ## Images
 
