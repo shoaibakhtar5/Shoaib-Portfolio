@@ -107,6 +107,7 @@
   var heroSlot = document.querySelector(".hero-slot");
   var aboutSlot = document.querySelector(".about-slot");
   var geo = null;
+  var tilt = { x: 0, y: 0 };
 
   function docRect(el) {
     var r = el.getBoundingClientRect();
@@ -143,7 +144,188 @@
     var e = easeOut(p);
     var s = lerp(geo.startScale, 1, e);
     card.style.transform = "translate3d(" + (geo.dx * (1 - e)).toFixed(2) + "px," + (geo.dy * (1 - e)).toFixed(2) + "px,0) scale(" + s.toFixed(4) + ")";
-    inner.style.transform = "rotateY(" + (180 * (1 - e)).toFixed(2) + "deg)";
+    var k = 1 - e; // tilt only while the card sits in the hero
+    inner.style.transform = "rotateY(" + (180 * (1 - e) + tilt.y * k).toFixed(2) + "deg) rotateX(" + (tilt.x * k).toFixed(2) + "deg)";
+  }
+
+
+  /* ==========================================================
+     HERO — role scramble, magnetic letters, sticker parallax,
+     card tilt and live counters
+     ========================================================== */
+  var heroTitle = document.querySelector(".hero-title");
+  if (heroTitle) {
+    var ROLES = [
+      ["SOFTWARE", "ENGINEER"],
+      ["DIGITAL", "MARKETER"],
+      ["AI APP", "BUILDER"],
+      ["META ADS", "EXPERT"]
+    ];
+    var GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ#%&*+=/<>0123456789";
+    var lines = heroTitle.querySelectorAll(".line");
+    var offsets = [[], []]; // per-letter magnet offsets, survive re-renders
+    var roleIndex = 0;
+
+    var render = function (lineEl, chars) {
+      // chars: [{c, s}] s = still scrambling
+      var spans = lineEl.children;
+      while (spans.length < chars.length) { var sp = document.createElement("span"); sp.className = "c"; lineEl.appendChild(sp); }
+      while (spans.length > chars.length) lineEl.removeChild(lineEl.lastChild);
+      for (var i = 0; i < chars.length; i++) {
+        var el = spans[i], ch = chars[i];
+        var txt = ch.c === " " ? "\u00a0" : ch.c;
+        if (el.textContent !== txt) el.textContent = txt;
+        el.className = "c" + (ch.s ? " s" : "") + (ch.c === " " ? " sp" : "");
+      }
+    };
+
+    // Fit: shrink the title just enough that the longest role fits the screen
+    var fitTitle = function () {
+      heroTitle.style.setProperty("--fit", 1);
+      var probe = document.createElement("span");
+      probe.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap;font:inherit;letter-spacing:inherit";
+      heroTitle.appendChild(probe);
+      var max = 0;
+      ROLES.forEach(function (r) { r.forEach(function (t) { probe.textContent = t; max = Math.max(max, probe.getBoundingClientRect().width); }); });
+      heroTitle.removeChild(probe);
+      var avail = Math.min(window.innerWidth, 1440) - 48;
+      heroTitle.style.setProperty("--fit", Math.min(1, avail / max).toFixed(3));
+    };
+
+    var scrambleTo = function (role, done) {
+      var start = performance.now();
+      var plans = [0, 1].map(function (li) {
+        var from = lines[li].textContent.replace(/\u00a0/g, " ");
+        var to = role[li];
+        var n = Math.max(from.length, to.length);
+        var p = [];
+        for (var i = 0; i < n; i++) p.push({ to: to[i] || "", at: 120 + i * 55 + Math.random() * 260 });
+        return p;
+      });
+      var tick = function (now) {
+        var t = now - start, busy = false;
+        plans.forEach(function (plan, li) {
+          var chars = [];
+          plan.forEach(function (q) {
+            if (t >= q.at) { if (q.to) chars.push({ c: q.to, s: false }); }
+            else {
+              busy = true;
+              chars.push(q.to === " " ? { c: " ", s: false } : { c: GLYPHS[(Math.random() * GLYPHS.length) | 0], s: true });
+            }
+          });
+          render(lines[li], chars);
+        });
+        if (busy) requestAnimationFrame(tick); else if (done) done();
+      };
+      requestAnimationFrame(tick);
+    };
+
+    fitTitle();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitTitle(); onResize(); });
+    window.addEventListener("resize", fitTitle);
+
+    // Initial state: render first role as letters, then decode it in
+    render(lines[0], Array.from(ROLES[0][0]).map(function (c) { return { c: c, s: false }; }));
+    render(lines[1], Array.from(ROLES[0][1]).map(function (c) { return { c: c, s: false }; }));
+
+    var heroVisible = true, cycleTimer = null;
+    var cycle = function () {
+      clearTimeout(cycleTimer);
+      cycleTimer = setTimeout(function () {
+        if (!heroVisible || document.hidden) { cycle(); return; }
+        roleIndex = (roleIndex + 1) % ROLES.length;
+        scrambleTo(ROLES[roleIndex], cycle);
+      }, roleIndex === 0 ? 3200 : 2400);
+    };
+    if (!reduceMotion) {
+      // decode-in on load
+      lines.forEach(function (l) { l.textContent = ""; });
+      scrambleTo(ROLES[0], cycle);
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(function (en) { heroVisible = en[0].isIntersecting; }).observe(document.querySelector(".hero"));
+      }
+    }
+
+    /* ---- pointer: magnetic letters, sticker parallax, card tilt ---- */
+    var ptr = { x: -9999, y: -9999, active: false };
+    var norm = { x: 0, y: 0 }, normT = { x: 0, y: 0 };
+    var stickersEls = document.querySelectorAll(".sticker");
+    var R = 230, PUSH = 34;
+
+    var onMove = function (x, y) {
+      ptr.x = x; ptr.y = y; ptr.active = true;
+      normT.x = x / window.innerWidth - 0.5;
+      normT.y = y / window.innerHeight - 0.5;
+    };
+    window.addEventListener("pointermove", function (e) { onMove(e.clientX, e.clientY); }, { passive: true });
+    document.addEventListener("pointerleave", function () { ptr.active = false; normT.x = normT.y = 0; });
+    window.addEventListener("touchend", function () { ptr.active = false; });
+
+    // Phones: tilt the device to move things (where allowed without a prompt)
+    if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission !== "function") {
+      window.addEventListener("deviceorientation", function (e) {
+        if (e.gamma == null) return;
+        normT.x = Math.max(-0.5, Math.min(0.5, e.gamma / 60));
+        normT.y = Math.max(-0.5, Math.min(0.5, (e.beta - 45) / 60));
+      });
+    }
+
+    var heroLoop = function () {
+      requestAnimationFrame(heroLoop);
+      if (reduceMotion || !heroVisible) return;
+      norm.x += (normT.x - norm.x) * 0.08;
+      norm.y += (normT.y - norm.y) * 0.08;
+
+      // magnetic letters
+      [0, 1].forEach(function (li) {
+        var spans = lines[li].children, off = offsets[li];
+        for (var i = 0; i < spans.length; i++) {
+          var o = off[i] || (off[i] = { x: 0, y: 0 });
+          var tx = 0, ty = 0;
+          if (ptr.active) {
+            var r = spans[i].getBoundingClientRect();
+            var cx = r.left + r.width / 2 - o.x, cy = r.top + r.height / 2 - o.y;
+            var dx = cx - ptr.x, dy = cy - ptr.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
+            if (d < R) { var f = Math.pow(1 - d / R, 2) * PUSH; tx = dx / d * f; ty = dy / d * f; }
+          }
+          o.x += (tx - o.x) * 0.18; o.y += (ty - o.y) * 0.18;
+          spans[i].style.transform = Math.abs(o.x) + Math.abs(o.y) < 0.05 ? "" : "translate(" + o.x.toFixed(2) + "px," + o.y.toFixed(2) + "px)";
+        }
+      });
+
+      // stickers drift against the pointer
+      stickersEls.forEach(function (st, i) {
+        var depth = i % 2 ? 46 : 30;
+        st.style.transform = "translate(" + (-norm.x * depth).toFixed(1) + "px," + (-norm.y * depth).toFixed(1) + "px) rotate(" + (norm.x * (i % 2 ? -14 : 10)).toFixed(2) + "deg)";
+      });
+
+      // photo card tilts toward the pointer
+      tilt.y = norm.x * 26;
+      tilt.x = -norm.y * 18;
+      updateCard();
+    };
+    requestAnimationFrame(heroLoop);
+  }
+
+  /* ---------- Hero counters ---------- */
+  var statsRow = document.querySelector(".hero-stats");
+  if (statsRow) {
+    var nums = statsRow.querySelectorAll("b[data-to]");
+    var runCounters = function () {
+      statsRow.classList.add("in");
+      if (reduceMotion) return;
+      var t0 = performance.now(), dur = 1800;
+      var step = function (now) {
+        var p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+        nums.forEach(function (b) {
+          var to = +b.getAttribute("data-to");
+          b.textContent = Math.round(to * e).toLocaleString("en-US") + (b.getAttribute("data-suffix") || "");
+        });
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+    setTimeout(runCounters, reduceMotion ? 0 : 700);
   }
 
   /* ---------- Frame loop ---------- */

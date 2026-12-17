@@ -516,3 +516,40 @@ button, input, textarea { font: inherit; letter-spacing: inherit; color: inherit
 
 .mk-note { margin-top: 48px; padding: 18px 22px; border: 1px dashed var(--line); border-radius: 12px; color: var(--ink-50); font-size: 16px; }
 .proof figure.wide { grid-column: 1 / -1; }
+
+/* ==========================================================
+   HERO: role scramble, magnetic letters, live counters
+   ========================================================== */
+.hero-title { font-size: calc(clamp(56px, 12.1vw, 174px) * var(--fit, 1)); user-select: none; }
+.hero-title .line { display: block; white-space: nowrap; min-height: 0.9em; }
+.hero-title .c { display: inline-block; will-change: transform; transition: color 0.2s; }
+.hero-title .c.s { color: var(--ink-50); }
+.hero-title .c.sp { width: 0.28em; }
+.hero-stats {
+  display: flex; justify-content: center; flex-wrap: wrap; gap: 10px;
+  margin: 34px auto 0; padding: 0 var(--pad);
+  position: relative; z-index: 6;
+}
+.hs {
+  display: flex; align-items: baseline; gap: 8px;
+  padding: 9px 16px; border-radius: 999px;
+  background: rgba(250, 247, 243, 0.75); border: 1px solid var(--line);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  font-size: 15px; white-space: nowrap;
+  opacity: 0; transform: translateY(16px);
+  transition: opacity 0.8s var(--ease), transform 0.8s var(--ease);
+}
+.hero-stats.in .hs { opacity: 1; transform: none; }
+.hero-stats.in .hs:nth-child(2) { transition-delay: 0.08s; }
+.hero-stats.in .hs:nth-child(3) { transition-delay: 0.16s; }
+.hero-stats.in .hs:nth-child(4) { transition-delay: 0.24s; }
+.hs b { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.hs span { color: var(--ink-50); }
+.hero-slot { margin-top: -96px; }
+.sticker { will-change: transform; }
+@media (max-width: 809px) {
+  .hero-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 24px; }
+  .hs { flex-direction: column; gap: 0; border-radius: 14px; white-space: normal; padding: 10px 14px; }
+  .hs span { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) { .hs { opacity: 1; transform: none; } }
