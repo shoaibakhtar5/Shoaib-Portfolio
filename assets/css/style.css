@@ -545,7 +545,6 @@ button, input, textarea { font: inherit; letter-spacing: inherit; color: inherit
 .hero-stats.in .hs:nth-child(4) { transition-delay: 0.24s; }
 .hs b { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .hs span { color: var(--ink-50); }
-.hero-slot { margin-top: -96px; }
 .sticker { will-change: transform; }
 @media (max-width: 809px) {
   .hero-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 24px; }
